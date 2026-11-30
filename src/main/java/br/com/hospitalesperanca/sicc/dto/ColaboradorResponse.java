@@ -16,6 +16,10 @@ public record ColaboradorResponse(
         String setor,
         LocalDate admissao,
         String contato,
+        String tamanhoCalcado,
+        String tamanhoLuva,
+        String tamanhoVestimenta,
+        String turno,
         Status status) {
 
     public static ColaboradorResponse de(Colaborador colaborador) {
@@ -29,6 +33,10 @@ public record ColaboradorResponse(
                 colaborador.getSetor(),
                 colaborador.getAdmissao(),
                 colaborador.getContato(),
+                colaborador.getTamanhoCalcado(),
+                colaborador.getTamanhoLuva(),
+                colaborador.getTamanhoVestimenta(),
+                colaborador.getTurno(),
                 colaborador.getStatus());
     }
 }

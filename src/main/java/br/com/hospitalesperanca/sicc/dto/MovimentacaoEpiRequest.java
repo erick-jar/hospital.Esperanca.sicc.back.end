@@ -29,6 +29,11 @@ public record MovimentacaoEpiRequest(
         @PastOrPresent(message = "A data da movimentação não pode ser futura.")
         LocalDate data,
 
+        @Size(max = 60, message = "O motivo deve ter no máximo 60 caracteres.")
+        String motivo,
+
+        boolean termoAssinado,
+
         @NotNull(message = "O status é obrigatório (Concluído ou Pendente).")
         StatusMovimentacao status,
 

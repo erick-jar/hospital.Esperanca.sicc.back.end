@@ -88,6 +88,9 @@ public class EpiService {
         destino.setValidade(origem.getValidade());
         destino.setFabricante(origem.getFabricante().trim());
         destino.setCategoria(origem.getCategoria().trim());
+        String unidadeMedida = Textos.limpar(origem.getUnidadeMedida());
+        destino.setUnidadeMedida(unidadeMedida == null ? "UNIDADE" : unidadeMedida);
+        destino.setPeriodicidadeTrocaDias(origem.getPeriodicidadeTrocaDias());
         destino.setEstoqueMinimo(origem.getEstoqueMinimo() == null ? 0 : origem.getEstoqueMinimo());
         destino.setStatus(origem.getStatus() == null ? Status.ATIVO : origem.getStatus());
     }

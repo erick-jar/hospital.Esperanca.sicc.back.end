@@ -69,6 +69,7 @@ public class TreinamentoService {
         destino.setTitulo(origem.getTitulo().trim());
         destino.setNorma(Textos.limpar(origem.getNorma()));
         destino.setInstrutor(Textos.limpar(origem.getInstrutor()));
+        destino.setLocal(Textos.limpar(origem.getLocal()));
         destino.setCargaHoraria(origem.getCargaHoraria());
         destino.setDataRealizacao(origem.getDataRealizacao());
         destino.setDataValidade(origem.getDataValidade());

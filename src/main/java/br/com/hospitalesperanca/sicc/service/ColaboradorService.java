@@ -122,6 +122,10 @@ public class ColaboradorService {
         destino.definirFuncao(funcao); // função pelo id + setor puxado da função
         destino.setAdmissao(origem.admissao());
         destino.setContato(Textos.limpar(origem.contato()));
+        destino.setTamanhoCalcado(Textos.limpar(origem.tamanhoCalcado()));
+        destino.setTamanhoLuva(Textos.limpar(origem.tamanhoLuva()));
+        destino.setTamanhoVestimenta(Textos.limpar(origem.tamanhoVestimenta()));
+        destino.setTurno(Textos.limpar(origem.turno()));
         destino.setStatus(origem.status() == null ? Status.ATIVO : origem.status());
     }
 

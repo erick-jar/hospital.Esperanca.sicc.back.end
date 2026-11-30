@@ -10,7 +10,9 @@ public interface SetorRepository extends JpaRepository<Setor, Long>{
 
   List<Setor> findAllByOrderByNomeAsc();
 
-  boolean existsByNome(String nome);
+  boolean existsByNomeIgnoreCase(String nome);
+
+  boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
 }
 
 

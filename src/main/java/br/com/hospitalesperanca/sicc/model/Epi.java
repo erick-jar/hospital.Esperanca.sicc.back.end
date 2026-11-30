@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
@@ -59,6 +60,18 @@ public class Epi {
     @Column(nullable = false, length = 80)
     private String categoria;
 
+    /** NOVO: Unidade de controle no estoque e na entrega (ex: UNIDADE, PAR, CAIXA). */
+    @NotBlank(message = "A unidade de medida é obrigatória.")
+    @Size(max = 20, message = "A unidade de medida deve ter no máximo 20 caracteres.")
+    @Column(name = "unidade_medida", nullable = false, length = 20,
+            columnDefinition = "varchar(20) default 'UNIDADE'")
+    private String unidadeMedida = "UNIDADE";
+
+    /** NOVO: Tempo em dias para troca obrigatória após a entrega (opcional). */
+    @Positive(message = "A periodicidade de troca deve ser maior que zero.")
+    @Column(name = "periodicidade_troca_dias")
+    private Integer periodicidadeTrocaDias;
+
     @PositiveOrZero(message = "O estoque mínimo não pode ser negativo.")
     @Column(name = "estoque_minimo", nullable = false)
     private Integer estoqueMinimo = 0;
@@ -76,6 +89,13 @@ public class Epi {
     public boolean vencidoEm(LocalDate data) {
         return validade != null && validade.isBefore(data);
     }
+
+    /** NOVO: Regra de negócio para alertas do TST (estoque igual ou abaixo do mínimo). */
+    public boolean isEstoqueCritico() {
+        return estoqueMinimo != null && quantidadeEstoque <= estoqueMinimo;
+    }
+
+    // --- Getters e Setters originais + novos ---
 
     public Long getId() {
         return id;
@@ -139,6 +159,22 @@ public class Epi {
 
     public void setCategoria(String categoria) {
         this.categoria = categoria;
+    }
+
+    public String getUnidadeMedida() {
+        return unidadeMedida == null || unidadeMedida.isBlank() ? "UNIDADE" : unidadeMedida;
+    }
+
+    public void setUnidadeMedida(String unidadeMedida) {
+        this.unidadeMedida = unidadeMedida;
+    }
+
+    public Integer getPeriodicidadeTrocaDias() {
+        return periodicidadeTrocaDias;
+    }
+
+    public void setPeriodicidadeTrocaDias(Integer periodicidadeTrocaDias) {
+        this.periodicidadeTrocaDias = periodicidadeTrocaDias;
     }
 
     public Integer getEstoqueMinimo() {

@@ -36,5 +36,17 @@ public record ColaboradorRequest(
         @Size(max = 60, message = "O contato deve ter no máximo 60 caracteres.")
         String contato,
 
+        @Size(max = 10, message = "O tamanho do calçado deve ter no máximo 10 caracteres.")
+        String tamanhoCalcado,
+
+        @Size(max = 10, message = "O tamanho da luva deve ter no máximo 10 caracteres.")
+        String tamanhoLuva,
+
+        @Size(max = 10, message = "O tamanho da vestimenta deve ter no máximo 10 caracteres.")
+        String tamanhoVestimenta,
+
+        @Size(max = 30, message = "O turno deve ter no máximo 30 caracteres.")
+        String turno,
+
         Status status) {
 }

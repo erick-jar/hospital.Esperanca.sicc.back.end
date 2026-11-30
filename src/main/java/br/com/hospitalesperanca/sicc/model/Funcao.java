@@ -43,11 +43,24 @@ public class Funcao {
     @Column(nullable = false, length = 80)
     private String setor;
 
-    /** Nomes dos EPIs obrigatórios/recomendados para a função. */
+    /** Nomes ou códigos dos EPIs obrigatórios/recomendados para a função. */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "funcao_epis", joinColumns = @JoinColumn(name = "funcao_id"))
     @Column(name = "epi", length = 120)
     private List<String> episObrigatorios = new ArrayList<>();
+
+    /** NOVO: Treinamentos/NRs obrigatórios para esta função (ex: "NR-32", "NR-05", "Brigada"). */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "funcao_treinamentos", joinColumns = @JoinColumn(name = "funcao_id"))
+    @Column(name = "treinamento", length = 120)
+    private List<String> treinamentosObrigatorios = new ArrayList<>();
+
+    /** NOVO: Grau de risco da função no ambiente hospitalar (ex: BAIXO, MEDIO, ALTO). */
+    @NotBlank(message = "O grau de risco é obrigatório.")
+    @Size(max = 20, message = "O grau de risco deve ter no máximo 20 caracteres.")
+    @Column(name = "grau_risco", nullable = false, length = 20,
+            columnDefinition = "varchar(20) default 'MEDIO'")
+    private String grauRisco = "MEDIO";
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -91,6 +104,22 @@ public class Funcao {
 
     public void setEpisObrigatorios(List<String> episObrigatorios) {
         this.episObrigatorios = episObrigatorios;
+    }
+
+    public List<String> getTreinamentosObrigatorios() {
+        return treinamentosObrigatorios;
+    }
+
+    public void setTreinamentosObrigatorios(List<String> treinamentosObrigatorios) {
+        this.treinamentosObrigatorios = treinamentosObrigatorios;
+    }
+
+    public String getGrauRisco() {
+        return grauRisco == null || grauRisco.isBlank() ? "MEDIO" : grauRisco;
+    }
+
+    public void setGrauRisco(String grauRisco) {
+        this.grauRisco = grauRisco;
     }
 
     public Status getStatus() {

@@ -100,6 +100,7 @@ public class MovimentacaoEpiService {
         exigirPendente(movimentacao, "concluída novamente");
 
         movimentacao.setData(LocalDate.now());
+        movimentacao.atualizarPrevisaoDeTroca();
         validarRegras(movimentacao.getTipo(), movimentacao.getColaborador(), movimentacao.getEpi(),
                 movimentacao.getData());
         aplicarNoEstoque(movimentacao, logado);
@@ -135,6 +136,9 @@ public class MovimentacaoEpiService {
         movimentacao.setEpi(epi);
         movimentacao.setQuantidade(dados.quantidade());
         movimentacao.setData(dados.data());
+        movimentacao.setMotivo(Textos.limpar(dados.motivo()));
+        movimentacao.setTermoAssinado(dados.termoAssinado());
+        movimentacao.atualizarPrevisaoDeTroca();
         movimentacao.setStatus(dados.status());
         movimentacao.setObservacoes(Textos.limpar(dados.observacoes()));
         movimentacao.setRegistradoPor(logado.getNome());

@@ -22,4 +22,6 @@ public interface ColaboradorRepository extends JpaRepository<Colaborador, Long> 
     List<Colaborador> findByFuncaoId(Long funcaoId);
 
     boolean existsByFuncaoId(Long funcaoId);
+
+    boolean existsBySetorIgnoreCase(String setor);
 }

@@ -17,6 +17,9 @@ public record MovimentacaoEpiResponse(
         String epi,
         int quantidade,
         LocalDate data,
+        LocalDate dataPrevistaTroca,
+        String motivo,
+        boolean termoAssinado,
         StatusMovimentacao status,
         String observacoes,
         String registradoPor) {
@@ -32,6 +35,9 @@ public record MovimentacaoEpiResponse(
                 mov.getEpi().getNome(),
                 mov.getQuantidade(),
                 mov.getData(),
+                mov.getDataPrevistaTroca(),
+                mov.getMotivo(),
+                mov.isTermoAssinado(),
                 mov.getStatus(),
                 mov.getObservacoes(),
                 mov.getRegistradoPor());

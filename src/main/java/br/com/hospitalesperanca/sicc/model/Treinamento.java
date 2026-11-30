@@ -46,6 +46,11 @@ public class Treinamento {
     @Column(length = 120)
     private String instrutor;
 
+    /** NOVO: Local ou sala do treinamento no hospital (opcional). */
+    @Size(max = 100, message = "O local deve ter no máximo 100 caracteres.")
+    @Column(length = 100)
+    private String local;
+
     @Positive(message = "A carga horária deve ser maior que zero.")
     @Column(name = "carga_horaria")
     private Integer cargaHoraria;
@@ -65,6 +70,16 @@ public class Treinamento {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "treinamento_participantes", joinColumns = @JoinColumn(name = "treinamento_id"))
     private List<Participante> participantes = new ArrayList<>();
+
+    /** NOVO: Regra de negócio para alertas do TST — treinamento já vencido na data informada. */
+    public boolean vencidoEm(LocalDate data) {
+        return dataValidade != null && dataValidade.isBefore(data);
+    }
+
+    /** NOVO: Regra de negócio para alertas — reciclagem vence até a data limite (ex: próximos 30 dias). */
+    public boolean venceAte(LocalDate limite) {
+        return dataValidade != null && !dataValidade.isAfter(limite);
+    }
 
     public Long getId() {
         return id;
@@ -96,6 +111,14 @@ public class Treinamento {
 
     public void setInstrutor(String instrutor) {
         this.instrutor = instrutor;
+    }
+
+    public String getLocal() {
+        return local;
+    }
+
+    public void setLocal(String local) {
+        this.local = local;
     }
 
     public Integer getCargaHoraria() {

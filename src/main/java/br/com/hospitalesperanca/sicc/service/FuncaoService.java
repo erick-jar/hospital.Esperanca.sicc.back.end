@@ -90,6 +90,8 @@ public class FuncaoService {
         destino.setNome(nome);
         destino.setDescricao(Textos.limpar(origem.getDescricao()));
         destino.setSetor(origem.getSetor().trim());
+        String grauRisco = Textos.limpar(origem.getGrauRisco());
+        destino.setGrauRisco(grauRisco == null ? "MEDIO" : grauRisco);
         destino.setStatus(origem.getStatus() == null ? Status.ATIVO : origem.getStatus());
 
         // Lista de EPIs: tira espaços, itens vazios e repetidos (como o funcoes.ts faz)
@@ -103,5 +105,16 @@ public class FuncaoService {
             }
         }
         destino.setEpisObrigatorios(epis);
+
+        List<String> treinamentos = new ArrayList<>();
+        if (origem.getTreinamentosObrigatorios() != null) {
+            for (String treinamento : origem.getTreinamentosObrigatorios()) {
+                String limpo = Textos.limpar(treinamento);
+                if (limpo != null && !treinamentos.contains(limpo)) {
+                    treinamentos.add(limpo);
+                }
+            }
+        }
+        destino.setTreinamentosObrigatorios(treinamentos);
     }
 }

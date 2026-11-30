@@ -30,10 +30,8 @@ import java.util.List;
  * Regras de acesso da API - espelham o que o front end já faz:
  *  - authGuard  -> toda rota (menos o login) exige usuário autenticado;
  *  - adminGuard -> Configurações/Usuários só para Administrador;
- *  - cadastro.ts e sidebar.ts -> Colaboradores para Administrador e RH;
- *                                EPIs, Funções, Gestão de EPIs, Estoque e Treinamentos
- *                                para Administrador e
- *                                Técnico de Segurança (o RH só consulta as funções).
+ *  - RH         -> Gerencia Colaboradores, Setores e Funções; consulta os dados de Segurança;
+ *  - TST        -> Gerencia EPIs, Movimentações, Estoque e Treinamentos; consulta Pessoas e Funções.
  */
 @Configuration
 @EnableWebSecurity
@@ -56,18 +54,64 @@ public class SecurityConfig {
                 .authorizeHttpRequests(regras -> regras
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers("/error").permitAll() // página de erro padrão (ex.: endereço inexistente = 404)
+                        .requestMatchers("/error").permitAll()
+
+                        // 1. Administração de Usuários: exclusivo do Administrador
                         .requestMatchers("/api/usuarios/**").hasRole(ADMIN)
-                        .requestMatchers("/api/colaboradores/**").hasAnyRole(ADMIN, RH)
-                        // RH só lê as funções: precisa delas no select do cadastro de colaborador
-                        .requestMatchers(HttpMethod.GET, "/api/funcoes/**").hasAnyRole(ADMIN, RH, TECNICO)
+
+                        // Configurações globais são consultáveis pelos perfis; somente Admin pode alterá-las
+                        .requestMatchers(HttpMethod.GET, "/api/configuracoes", "/api/configuracoes/**")
+                        .hasAnyRole(ADMIN, RH, TECNICO)
+                        .requestMatchers("/api/configuracoes", "/api/configuracoes/**").hasRole(ADMIN)
+
+                        // Todos os perfis podem consultar cadastros e histórico operacional.
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/colaboradores/**",
+                                "/api/setores/**",
+                                "/api/funcoes/**",
+                                "/api/epis/**",
+                                "/api/movimentacoes/**",
+                                "/api/treinamentos/**",
+                                "/api/solicitacoes-epi/**",
+                                "/api/relatorios/**")
+                        .hasAnyRole(ADMIN, RH, TECNICO)
+
+                        // O estoque é de acesso exclusivo da Administração e do TST.
+                        .requestMatchers(HttpMethod.GET, "/api/estoque", "/api/estoque/**")
+                        .hasAnyRole(ADMIN, TECNICO)
+
+                        // RH e Administrador gerenciam os registros de Pessoas e Funções.
+                        .requestMatchers(
+                                "/api/colaboradores/**",
+                                "/api/setores/**",
+                                "/api/funcoes/**")
+                        .hasAnyRole(ADMIN, RH)
+
+                        // TST e Administrador gerenciam os registros de Segurança.
                         .requestMatchers(
                                 "/api/epis/**",
-                                "/api/funcoes/**",
                                 "/api/movimentacoes/**",
+                                "/api/estoque",
                                 "/api/estoque/**",
-                                "/api/treinamentos/**").hasAnyRole(ADMIN, TECNICO)
-                        .anyRequest().authenticated())
+                                "/api/treinamentos/**")
+                        .hasAnyRole(ADMIN, TECNICO)
+
+                        // 4. Relatórios consolidados (Dashboard e abas de relatório)
+                        .requestMatchers(HttpMethod.GET, "/api/relatorios/**")
+                        .hasAnyRole(ADMIN, RH, TECNICO)
+
+                        // Etapas da solicitação: aprovação TST, entrega RH e recusa validada por etapa.
+                        .requestMatchers(HttpMethod.POST, "/api/solicitacoes-epi")
+                        .hasAnyRole(ADMIN, RH, TECNICO)
+                        .requestMatchers(HttpMethod.PATCH, "/api/solicitacoes-epi/*/aprovar-tecnica")
+                        .hasAnyRole(ADMIN, TECNICO)
+                        .requestMatchers(HttpMethod.PATCH, "/api/solicitacoes-epi/*/entregar")
+                        .hasAnyRole(ADMIN, RH)
+                        .requestMatchers(HttpMethod.PATCH, "/api/solicitacoes-epi/*/rejeitar")
+                        .hasAnyRole(ADMIN, RH, TECNICO)
+
+                        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+                        .anyRequest().hasRole(ADMIN))
                 .exceptionHandling(erros -> erros
                         // sem token ou token inválido/expirado
                         .authenticationEntryPoint((request, response, ex) -> escreverErro(response, objectMapper,

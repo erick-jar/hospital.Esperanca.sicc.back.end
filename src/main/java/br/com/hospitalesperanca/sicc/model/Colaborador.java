@@ -54,6 +54,20 @@ public class Colaborador {
     @Column(length = 60)
     private String contato;
 
+    /** NOVO: Grade de tamanhos para agilizar a entrega de EPIs pelo TST. */
+    @Column(name = "tamanho_calcado", length = 10)
+    private String tamanhoCalcado;
+
+    @Column(name = "tamanho_luva", length = 10)
+    private String tamanhoLuva;
+
+    @Column(name = "tamanho_vestimenta", length = 10)
+    private String tamanhoVestimenta;
+
+    /** NOVO: Turno/escala hospitalar (ex: DIURNO_12X36, NOTURNO_12X36, DIARISTA). */
+    @Column(length = 30)
+    private String turno;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Status status = Status.ATIVO;
@@ -123,6 +137,38 @@ public class Colaborador {
 
     public void setContato(String contato) {
         this.contato = contato;
+    }
+
+    public String getTamanhoCalcado() {
+        return tamanhoCalcado;
+    }
+
+    public void setTamanhoCalcado(String tamanhoCalcado) {
+        this.tamanhoCalcado = tamanhoCalcado;
+    }
+
+    public String getTamanhoLuva() {
+        return tamanhoLuva;
+    }
+
+    public void setTamanhoLuva(String tamanhoLuva) {
+        this.tamanhoLuva = tamanhoLuva;
+    }
+
+    public String getTamanhoVestimenta() {
+        return tamanhoVestimenta;
+    }
+
+    public void setTamanhoVestimenta(String tamanhoVestimenta) {
+        this.tamanhoVestimenta = tamanhoVestimenta;
+    }
+
+    public String getTurno() {
+        return turno;
+    }
+
+    public void setTurno(String turno) {
+        this.turno = turno;
     }
 
     public Status getStatus() {

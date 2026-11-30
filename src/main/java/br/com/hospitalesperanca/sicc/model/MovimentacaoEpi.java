@@ -40,6 +40,18 @@ public class MovimentacaoEpi {
     @Column(name = "data_movimentacao", nullable = false)
     private LocalDate data;
 
+    /** NOVO: Data prevista para substituição calculada pela periodicidade do EPI. */
+    @Column(name = "data_prevista_troca")
+    private LocalDate dataPrevistaTroca;
+
+    /** NOVO: Motivo da movimentação (ex: PRIMEIRA_ENTREGA, DESGASTE_NATURAL, DANO_ACIDENTAL, PERDA). */
+    @Column(length = 60)
+    private String motivo;
+
+    /** NOVO: Confirmação de aceite/assinatura digital do termo de entrega (NR-6). */
+    @Column(name = "termo_assinado", nullable = false, columnDefinition = "boolean default false")
+    private boolean termoAssinado = false;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
     private StatusMovimentacao status;
@@ -50,6 +62,25 @@ public class MovimentacaoEpi {
     /** Nome do usuário logado que registrou (auditoria). */
     @Column(name = "registrado_por", length = 120)
     private String registradoPor;
+
+    /** NOVO: Calcula e preenche a data prevista de troca usando a data da movimentação e o prazo do EPI. */
+    public void atualizarPrevisaoDeTroca() {
+        this.dataPrevistaTroca = null;
+        if (this.data != null && this.epi != null && this.epi.getPeriodicidadeTrocaDias() != null
+                && this.tipo != TipoMovimentacaoEpi.DEVOLUCAO) {
+            this.dataPrevistaTroca = this.data.plusDays(this.epi.getPeriodicidadeTrocaDias());
+        }
+    }
+
+    /** NOVO: Verifica se a troca deste EPI já está vencida na data informada. */
+    public boolean trocaVencidaEm(LocalDate referencia) {
+        return dataPrevistaTroca != null && dataPrevistaTroca.isBefore(referencia);
+    }
+
+    /** NOVO: Verifica se a troca vence dentro de um limite de dias (para alertas no dashboard/relatório). */
+    public boolean trocaVenceAte(LocalDate limite) {
+        return dataPrevistaTroca != null && !dataPrevistaTroca.isAfter(limite);
+    }
 
     public Long getId() {
         return id;
@@ -97,6 +128,30 @@ public class MovimentacaoEpi {
 
     public void setData(LocalDate data) {
         this.data = data;
+    }
+
+    public LocalDate getDataPrevistaTroca() {
+        return dataPrevistaTroca;
+    }
+
+    public void setDataPrevistaTroca(LocalDate dataPrevistaTroca) {
+        this.dataPrevistaTroca = dataPrevistaTroca;
+    }
+
+    public String getMotivo() {
+        return motivo;
+    }
+
+    public void setMotivo(String motivo) {
+        this.motivo = motivo;
+    }
+
+    public boolean isTermoAssinado() {
+        return termoAssinado;
+    }
+
+    public void setTermoAssinado(boolean termoAssinado) {
+        this.termoAssinado = termoAssinado;
     }
 
     public StatusMovimentacao getStatus() {

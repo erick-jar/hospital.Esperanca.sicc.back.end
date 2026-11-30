@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** CRUD de funções (Cadastro > Funções) - Administrador e Técnico de Segurança. */
+/** CRUD de funções (Cadastro > Funções) - Administrador e RH; TST pode consultar. */
 @RestController
 @RequestMapping("/api/funcoes")
 public class FuncaoController {
